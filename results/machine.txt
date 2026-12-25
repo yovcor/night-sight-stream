@@ -1,0 +1,8 @@
+Model name:                           13th Gen Intel(R) Core(TM) i7-1355U
+12
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       1.7Gi       5.8Gi       3.6Mi       377Mi       6.0Gi
+Swap:          2.0Gi          0B       2.0Gi
+Ubuntu 24.04.3 LTS
+Python 3.12.3
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
