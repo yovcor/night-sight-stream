@@ -1,0 +1,6 @@
+metric,reference,lowlight
+mean_brightness,107.036,40.328
+near_black_percent,12.321,45.181
+contrast_p95_p5,225,96
+temporal_noise_std,1.912,1.015
+blockiness,1.052,0.999
