@@ -1,0 +1,48 @@
+== data/2018-03-15.15-00-00.15-05-00.bus.G509.r13.avi
+[STREAM]
+codec_name=h264
+profile=High
+width=1920
+height=1072
+pix_fmt=yuv420p
+r_frame_rate=30/1
+bit_rate=5529843
+[/STREAM]
+[FORMAT]
+duration=300.000000
+size=207572260
+bit_rate=5535260
+[/FORMAT]
+71df89b6eb2efdb538c911174de2f98d89c77ce345d2722fb436d9c4fe5e5d3b  data/2018-03-15.15-00-00.15-05-00.bus.G509.r13.avi
+== data/2018-03-15.15-00-00.15-05-00.school.G336.r13.avi
+[STREAM]
+codec_name=h264
+profile=High
+width=1920
+height=1080
+pix_fmt=yuv420p
+r_frame_rate=30/1
+bit_rate=6987694
+[/STREAM]
+[FORMAT]
+duration=300.200000
+size=262410330
+bit_rate=6992946
+[/FORMAT]
+c4e1473845a2cb1445b2637d34e51fc1912dd2ca93521c738dd42e065329cacc  data/2018-03-15.15-00-00.15-05-00.school.G336.r13.avi
+== data/2018-03-15.15-00-00.15-05-00.school.G339.r13.avi
+[STREAM]
+codec_name=h264
+profile=High
+width=1920
+height=1080
+pix_fmt=yuv420p
+r_frame_rate=30/1
+bit_rate=5339281
+[/STREAM]
+[FORMAT]
+duration=300.166667
+size=200538168
+bit_rate=5344715
+[/FORMAT]
+0f3859821e94043db071b41e8ec332815e88f599430e9472dae9184de2ff8fc2  data/2018-03-15.15-00-00.15-05-00.school.G339.r13.avi
