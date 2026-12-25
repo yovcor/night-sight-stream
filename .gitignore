@@ -1,6 +1,7 @@
 .venv/
-__pycache__/
-*.pyc
+data/
+*.avi
+*.mkv
 .env
-.ipynb_checkpoints/
-
+mediamtx.yml
+__pycache__/
