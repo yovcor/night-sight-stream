@@ -1,0 +1,8 @@
+variant,psnr_db,ssim,pipeline_fps
+no enhancement,10.559,0.423,nan
+config as set,21.807,0.8056,38.9
+with deblock,21.41,0.731,31.5
+without denoise,21.645,0.7943,92.9
+without gamma,14.895,0.7248,44.9
+without clahe,18.421,0.7276,49.2
+with sharpen,21.798,0.8044,32.3

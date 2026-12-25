@@ -1,0 +1,7 @@
+# Steps run in this order
+order: [deblock, denoise, gamma, clahe, sharpen]
+deblock: {enabled: false, strength: 20}
+denoise: {enabled: true, alpha: 0.7, motion_threshold: 12, chroma_blur: 5}
+gamma:   {enabled: true, value: 0.5, saturation: 1.3}
+clahe:   {enabled: true, clip_limit: 1.5, grid: 8}
+sharpen: {enabled: false, amount: 0.3}
