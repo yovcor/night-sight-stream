@@ -22,11 +22,11 @@ def luma(frame):
 
 def read_frame(path, seconds):
     cap = cv2.VideoCapture(path)
-    cap.set(cv2.CAP_PROP_POS_MSEC, seconds * 1000)
-    ok, frame = cap.read()
+    for _ in range(int(seconds * 30) + 1):
+        ok, frame = cap.read()
+        if not ok:
+            raise SystemExit(f"Cannot read {path} at {seconds} s")
     cap.release()
-    if not ok:
-        raise SystemExit(f"Cannot read {path} at {seconds} s")
     return frame
 
 

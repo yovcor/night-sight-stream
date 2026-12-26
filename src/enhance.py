@@ -14,7 +14,10 @@ import yaml
 # allowed range for every numeric setting
 LIMITS = {
     "deblock": {"strength": (1, 100)},
-    "denoise": {"alpha": (0, 0.95), "motion_threshold": (1, 100), "chroma_blur": (1, 15)},
+    "denoise": {"alpha": (0, 0.95), "motion_threshold": (1, 100), "chroma_blur": (1, 15),
+                "spatial": (0, 100)},
+    "color": {"strength": (0, 1.5)},
+    "levels": {"low_percent": (0, 20), "high_percent": (80, 100)},
     "gamma": {"value": (0.1, 3.0), "saturation": (0.0, 3.0)},
     "clahe": {"clip_limit": (0.1, 10), "grid": (1, 32)},
     "sharpen": {"amount": (0, 2)},
@@ -52,6 +55,8 @@ class Pipeline:
         motion = np.arange(256, dtype=np.float32) / d["motion_threshold"]
         self.weight_lut = (d["alpha"] * np.clip(1.0 - motion, 0.0, 1.0)).astype(np.float32)
         self.previous = None            # memory of the temporal denoiser
+        self.cast = None                # smoothed colour cast estimate
+        self.range = None               # smoothed dark / bright points
         self.times = {s: 0.0 for s in cfg["order"] if cfg[s]["enabled"]}
         self.frames = 0
 
@@ -65,6 +70,8 @@ class Pipeline:
         """Average with the previous output where still, keep the new frame where moving."""
         p = self.cfg["denoise"]
         y, cr, cb = cv2.split(img)
+        if p["spatial"] > 0:            # edge-preserving cleanup inside the frame
+            y = cv2.bilateralFilter(y, 3, p["spatial"], 3)
         k = p["chroma_blur"]
         if k > 1:                       # spatial cleanup of colour blotches
             cr, cb = (cv2.medianBlur(c, k) if k <= 5 else cv2.blur(c, (k, k)) for c in (cr, cb))
@@ -76,6 +83,25 @@ class Pipeline:
             cur = cv2.blendLinear(cur, self.previous, 1.0 - old, old)
         self.previous = cur
         return cur
+
+    def color(self, img):
+        """Gray-world white balance: move the average colour towards neutral."""
+        now = np.array(cv2.mean(img)[1:3]) - 128.0
+        self.cast = now if self.cast is None else 0.95 * self.cast + 0.05 * now
+        shift = -self.cfg["color"]["strength"] * self.cast
+        return cv2.add(img, (0.0, float(shift[0]), float(shift[1]), 0.0))
+
+    def levels(self, img):
+        """Stretch the measured dark and bright points back to black and white."""
+        p = self.cfg["levels"]
+        now = np.percentile(img[::8, ::8, 0], [p["low_percent"], p["high_percent"]])
+        self.range = now if self.range is None else 0.95 * self.range + 0.05 * now
+        low, high = self.range
+        gain = 255.0 / max(high - low, 32.0)
+        lut = np.clip((np.arange(256) - low) * gain + 0.5, 0, 255).astype(np.uint8)
+        out = img.copy()
+        out[:, :, 0] = cv2.LUT(img[:, :, 0], lut)
+        return out
 
     def gamma(self, img):
         y, cr, cb = cv2.split(img)
@@ -146,15 +172,15 @@ def enhance_video(cfg, source, target):
 
 
 def score(cfg, source, reference, every=10):
-    """Return PSNR, SSIM (brightness channel) and pipeline fps."""
+    """Return colour PSNR (all channels), SSIM (brightness) and pipeline fps."""
     from skimage.metrics import peak_signal_noise_ratio, structural_similarity
     pipe = Pipeline(cfg)
     psnr, ssim = [], []
     for i, (low, ref) in enumerate(zip(frames(source), frames(reference))):
         out = pipe.process(low)         # every frame, because denoise has memory
         if i % every == 0:
-            a, b = (cv2.cvtColor(f, cv2.COLOR_BGR2YCrCb)[:, :, 0] for f in (ref, out))
-            psnr.append(peak_signal_noise_ratio(a, b, data_range=255))
+            psnr.append(peak_signal_noise_ratio(ref, out, data_range=255))
+            a, b = (cv2.cvtColor(f, cv2.COLOR_BGR2GRAY) for f in (ref, out))
             ssim.append(structural_similarity(a, b, data_range=255))
     total = sum(pipe.timings_ms().values())
     return np.mean(psnr), np.mean(ssim), 1000 / total if total else float("nan")
@@ -170,7 +196,7 @@ def ablation(cfg, source, reference):
     Path("results").mkdir(exist_ok=True)
     with open("results/ablation.csv", "w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["variant", "psnr_db", "ssim", "pipeline_fps"])
+        writer.writerow(["variant", "psnr_colour_db", "ssim", "pipeline_fps"])
         for name, variant in variants.items():
             p, s, fps = score(variant, source, reference)
             writer.writerow([name, round(p, 3), round(s, 4), round(fps, 1)])

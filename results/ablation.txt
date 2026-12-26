@@ -1,0 +1,9 @@
+no enhancement     PSNR  14.56  SSIM 0.6608  fps    nan
+config as set      PSNR  29.97  SSIM 0.9146  fps   32.4
+with deblock       PSNR  27.52  SSIM 0.8291  fps   26.3
+without denoise    PSNR  24.91  SSIM 0.6781  fps   71.2
+without color      PSNR  28.20  SSIM 0.9130  fps   40.6
+without levels     PSNR  14.81  SSIM 0.7578  fps   36.3
+with gamma         PSNR  29.04  SSIM 0.9156  fps   28.1
+with clahe         PSNR  24.25  SSIM 0.8905  fps   26.5
+with sharpen       PSNR  29.41  SSIM 0.9103  fps   27.0
