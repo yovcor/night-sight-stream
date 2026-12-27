@@ -1,0 +1,30 @@
+h264 (I: 20 frames, mean 215.3 kB; P: 301 frames, mean 14.2 kB; B: 879 frames, mean 1.6 kB)
+    display order         decode order
+0   I #0 pts=0            I #0 dts=-1024
+1   P #1 pts=512          P #1 dts=-512
+2   B #2 pts=1024         P #5 dts=0
+3   B #3 pts=1536         B #3 dts=512
+4   B #4 pts=2048         B #2 dts=1024
+5   P #5 pts=2560         B #4 dts=1536
+6   B #6 pts=3072         P #9 dts=2048
+7   B #7 pts=3584         B #7 dts=2560
+8   B #8 pts=4096         B #6 dts=3072
+9   P #9 pts=4608         B #8 dts=3584
+10  B #10 pts=5120        P #13 dts=4096
+11  B #11 pts=5632        B #11 dts=4608
+
+h265 (I: 20 frames, mean 208.1 kB; P: 262 frames, mean 19.2 kB; B: 918 frames, mean 0.8 kB)
+    display order         decode order
+0   I #0 pts=0            I #0 dts=-1024
+1   P #1 pts=512          P #1 dts=-512
+2   B #2 pts=1024         P #6 dts=0
+3   B #3 pts=1536         B #4 dts=512
+4   B #4 pts=2048         B #2 dts=1024
+5   B #5 pts=2560         B #3 dts=1536
+6   P #6 pts=3072         B #5 dts=2048
+7   B #7 pts=3584         P #11 dts=2560
+8   B #8 pts=4096         B #9 dts=3072
+9   B #9 pts=4608         B #7 dts=3584
+10  B #10 pts=5120        B #8 dts=4096
+11  P #11 pts=5632        B #10 dts=4608
+

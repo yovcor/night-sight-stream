@@ -1,0 +1,3 @@
+codec,threads,median_fps,median_cpu_percent
+h264,4,852.4,302
+h265,4,520.6,207

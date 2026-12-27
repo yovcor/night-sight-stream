@@ -1,0 +1,23 @@
+h264: parameter sets found {'SPS': 20, 'PPS': 20}
+decode without them: exit code 69
+[h264 @ 0x58a4e0a4bcc0] non-existing PPS 0 referenced
+    Last message repeated 1 times
+[h264 @ 0x58a4e0a4bcc0] decode_slice_header error
+[h264 @ 0x58a4e0a4bcc0] no frame!
+...
+[vist#0:0/h264 @ 0x58a4e0a4fa80] Decode error rate 1 exceeds maximum 0.666667
+[out#0/null @ 0x58a4e0a63840] Nothing was written into output file, because at least one of its streams received no packets.
+frame=    0 fps=0.0 q=0.0 Lsize=       0kB time=N/A bitrate=N/A speed=N/A    
+Conversion failed!
+
+h265: parameter sets found {'VPS': 20, 'SPS': 20, 'PPS': 20}
+decode without them: exit code 69
+[hevc @ 0x57151e5fecc0] PPS id out of range: 0
+    Last message repeated 1 times
+[hevc @ 0x57151e5fecc0] Error parsing NAL unit #1.
+[hevc @ 0x57151e5fecc0] PPS id out of range: 0
+...
+[vist#0:0/hevc @ 0x57151e602280] Decode error rate 1 exceeds maximum 0.666667
+[out#0/null @ 0x57151e613740] Nothing was written into output file, because at least one of its streams received no packets.
+frame=    0 fps=0.0 q=0.0 Lsize=       0kB time=N/A bitrate=N/A speed=N/A    
+Conversion failed!
