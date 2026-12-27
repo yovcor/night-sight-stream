@@ -1,0 +1,5 @@
+codec,dropped,frame,damaged_frames,first_damaged,last_damaged,worst_psnr_db
+h264,P,136,47,133,179,30.63
+h264,I,120,60,120,179,28.06
+h265,P,138,44,136,179,25.67
+h265,I,120,60,120,179,25.12
