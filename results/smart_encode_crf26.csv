@@ -1,0 +1,9 @@
+scene,start_s,moving_percent,variant,kbps,psnr_all,psnr_moving,psnr_background,saving_percent
+quiet,0.0,0.86,standard,2081.8,31.55,27.33,31.61,0.0
+quiet,0.0,0.86,long_gop,2079.6,32.05,27.96,32.11,0.1
+quiet,0.0,0.86,bg_denoise,2087.5,29.87,28.22,29.89,-0.3
+quiet,0.0,0.86,smart (both),2089.3,30.12,29.04,30.13,-0.4
+busy,11.9,4.06,standard,2083.9,31.7,28.13,31.94,0.0
+busy,11.9,4.06,long_gop,2084.0,32.21,28.81,32.44,-0.0
+busy,11.9,4.06,bg_denoise,2093.5,30.42,28.79,30.5,-0.5
+busy,11.9,4.06,smart (both),2091.3,30.73,29.7,30.78,-0.4
