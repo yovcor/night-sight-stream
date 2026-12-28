@@ -62,6 +62,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--input", default="data/lowlight.mkv")
     ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--codec", default="h264", choices=["h264", "h265"])
     ap.add_argument("--server", default="127.0.0.1:8554/cam")
     ap.add_argument("--seconds", type=float, default=0, help="stop after this time (0 = never)")
     a = ap.parse_args()
@@ -79,18 +80,24 @@ def main():
     size = f"{int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))}x{int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))}"
     cap.release()
 
+    # both codecs: a keyframe every second and no B-frames
+    codecs = {
+        "h264": ["-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency",
+                 "-g", "30", "-bf", "0"],
+        "h265": ["-c:v", "libx265", "-preset", "veryfast", "-tune", "zerolatency",
+                 "-x265-params", "keyint=30:min-keyint=30:bframes=0:repeat-headers=1:log-level=error"],
+    }
     # an argument list, never a shell string
     command = [
         "ffmpeg", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", size, "-r", str(FPS),
         "-use_wallclock_as_timestamps", "1", "-i", "-",
-        "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency",
-        "-pix_fmt", "yuv420p", "-g", "30", "-bf", "0",
+        *codecs[a.codec], "-pix_fmt", "yuv420p",
         "-b:v", "2M", "-maxrate", "2M", "-bufsize", "1M", "-fps_mode", "passthrough",
         "-f", "rtsp", "-rtsp_transport", "tcp", f"rtsp://publisher:{password}@{a.server}",
     ]
     encoder = subprocess.Popen(command, stdin=subprocess.PIPE)
-    print(f"Publishing to rtsp://{a.server} (Ctrl+C to stop)")   # password not printed
+    print(f"Publishing {a.codec} to rtsp://{a.server} (Ctrl+C to stop)")   # password not printed
 
     start = next_frame = report = mark = time.perf_counter()
     count = 0
