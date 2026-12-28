@@ -2,6 +2,7 @@
 import argparse
 import os
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -39,6 +40,46 @@ def read_ahead(path):
         yield buffer.get()
 
 
+def read_camera(url):
+    """Read a live RTSP source: keep only fresh frames and reconnect if it drops."""
+    os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp")
+    safe = re.sub(r"//[^@/]*@", "//", url)                # never print the password
+    buffer = queue.Queue(maxsize=2)
+
+    def worker():
+        delay = 1
+        while True:
+            cap = cv2.VideoCapture(url, cv2.CAP_FFMPEG,
+                                   [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 5000,
+                                    cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000])
+            ok, frame = cap.read()
+            if ok:
+                print(f"Camera connected: {safe}", flush=True)
+                delay = 1
+            while ok:
+                if buffer.full():                         # drop the oldest, to limit delay
+                    try:
+                        buffer.get_nowait()
+                    except queue.Empty:
+                        pass
+                buffer.put(frame)
+                ok, frame = cap.read()
+            cap.release()
+            print(f"Camera unavailable, retrying in {delay} s", flush=True)
+            time.sleep(delay)
+            delay = min(delay * 2, 30)                    # 1, 2, 4, 8, 16, 30 s
+
+    threading.Thread(target=worker, daemon=True).start()
+    last = None
+    while True:
+        try:
+            last = buffer.get(timeout=1)
+        except queue.Empty:
+            if last is None:
+                continue                                  # nothing received yet
+        yield last                                        # repeats the last frame during a drop
+
+
 def write_behind(pipe_in):
     """Send frames to FFmpeg in a third thread, so enhancing never waits for the encoder."""
     buffer = queue.Queue(maxsize=8)
@@ -74,11 +115,24 @@ def main():
     with open(a.config) as f:
         pipe = Pipeline(yaml.safe_load(f))
 
-    cap = cv2.VideoCapture(a.input)
-    if not cap.isOpened():
-        sys.exit(f"Cannot open {a.input}")
-    size = f"{int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))}x{int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))}"
-    cap.release()
+    if a.input == "camera":                               # the simulated camera on this PC
+        view = os.environ.get("VIEW_PASS")
+        if not view:
+            sys.exit("VIEW_PASS is not set (see .env)")
+        a.input = f"rtsp://viewer:{view}@127.0.0.1:8554/source"
+
+    if a.input.startswith("rtsp://"):
+        source = read_camera(a.input)
+        height, width = next(source).shape[:2]            # waits for the first frame
+    else:
+        cap = cv2.VideoCapture(a.input)
+        if not cap.isOpened():
+            sys.exit(f"Cannot open {a.input}")
+        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        cap.release()
+        source = read_ahead(a.input)
+    size = f"{width}x{height}"
 
     # both codecs: a keyframe every second and no B-frames
     codecs = {
@@ -104,7 +158,7 @@ def main():
     spent = {"decode wait": 0.0, "enhance": 0.0, "encode wait": 0.0}
     buffer, writer = write_behind(encoder.stdin)
     try:
-        for frame in read_ahead(a.input):
+        for frame in source:
             t0 = time.perf_counter()
             data = pipe.process(frame).tobytes()
             t1 = time.perf_counter()
@@ -144,8 +198,22 @@ def main():
             encoder.stdin.close()
         except BrokenPipeError:
             pass
-        encoder.wait()
+        try:
+            encoder.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            encoder.kill()
 
 
 if __name__ == "__main__":
-    main()
+    status = 0
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nStopped")
+    except SystemExit as error:
+        print(error, file=sys.stderr)
+        status = 1
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # The camera thread may be inside OpenCV. A normal exit can then crash, so leave directly.
+    os._exit(status)

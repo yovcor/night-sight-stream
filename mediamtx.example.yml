@@ -6,12 +6,12 @@ authInternalUsers:
     pass: CHANGE_ME_PUBLISH
     permissions:
       - action: publish
-        path: cam
+        path: "~^(cam|source)$"
   - user: viewer
     pass: CHANGE_ME_VIEW
     permissions:
       - action: read
-        path: cam
+        path: "~^(cam|source)$"
 
 rtsp: true
 rtspAddress: 127.0.0.1:8554
@@ -32,3 +32,4 @@ moq: false
 
 paths:
   cam:
+  source:
