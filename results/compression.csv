@@ -1,0 +1,3 @@
+codec,crf,lowlight_mbps,enhanced_mbps,change_percent
+libx264,23,37.38,9.74,-74.0
+libx265,28,5.58,3.98,-28.5

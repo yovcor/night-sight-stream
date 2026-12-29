@@ -1,0 +1,3 @@
+video,psnr_colour_db,ssim,frames_scored
+lowlight,14.56,0.6608,120
+enhanced,29.7,0.909,120
