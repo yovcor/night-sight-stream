@@ -1,0 +1,6 @@
+# Earlier run, final settings (copied from terminal output)
+denoise 18.5 ms
+color 6.6 ms
+levels 4.9 ms
+Pipeline only: 30.0 ms per frame = 33.3 fps
+# Later runs on battery with Zoom open: 26.9, 22.6, 23.4 fps

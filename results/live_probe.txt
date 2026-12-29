@@ -1,0 +1,5 @@
+codec: h264
+resolution: 1920x1080
+frame rate: 30.0 fps
+keyframe interval: 30 frames
+time to first decoded frame: 1.34 s
