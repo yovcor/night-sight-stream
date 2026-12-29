@@ -125,5 +125,3 @@ FFmpeg takes the password in the URL, so other local users could see it in the p
 Video: [MEVA dataset](https://mevadata.org) by Kitware and IARPA, licensed CC BY 4.0. The clips were
 cut, darkened, recoloured, noised and enhanced. Source video files are not included in this repository.
 
-AI tools: Claude (Anthropic) was used for planning, code, debugging, interpreting results and drafting
-the documents.
