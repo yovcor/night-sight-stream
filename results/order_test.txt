@@ -1,0 +1,2 @@
+denoise > color > levels PSNR 29.97  SSIM 0.9146  fps 38.5
+levels > denoise > color PSNR 29.29  SSIM 0.8911  fps 34.9
